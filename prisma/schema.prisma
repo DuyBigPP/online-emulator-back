@@ -1,0 +1,85 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ConsoleSystem {
+  DS
+  GBA
+  GBC
+  GB
+  N64
+  SNES
+  NES
+}
+
+enum SaveKind {
+  SRAM
+  STATE
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  passwordHash String        @default("")
+  displayName  String?       @map("name")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now()) @updatedAt
+  games        GameProfile[]
+  saves        SaveFile[]
+  legacyPosts  Post[]
+}
+
+model GameProfile {
+  id           Int           @id @default(autoincrement())
+  userId       Int
+  console      ConsoleSystem
+  displayName  String
+  fileName     String
+  fileSize     Int
+  sha256       String
+  lastPlayedAt DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  saves        SaveFile[]
+
+  @@unique([userId, console, sha256])
+  @@index([userId])
+}
+
+model SaveFile {
+  id            Int         @id @default(autoincrement())
+  userId        Int
+  gameProfileId Int
+  slot          Int
+  kind          SaveKind
+  blob          Bytes
+  sizeBytes     Int
+  checksum      String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameProfile   GameProfile @relation(fields: [gameProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([gameProfileId, slot, kind])
+  @@index([userId])
+}
+
+model Post {
+  id        Int     @id @default(autoincrement())
+  title     String
+  content   String?
+  published Boolean @default(false)
+  author    User    @relation(fields: [authorId], references: [id])
+  authorId  Int
+}
