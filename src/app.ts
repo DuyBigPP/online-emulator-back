@@ -14,7 +14,7 @@ export const createApp = () => {
   app.use(helmet());
   app.use(
     cors({
-      origin: config.frontendOrigin,
+      origin: true,
       credentials: true,
     }),
   );
