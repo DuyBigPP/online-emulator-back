@@ -10,7 +10,7 @@ type SessionPayload = jwt.JwtPayload & {
 
 const cookieOptions = {
   httpOnly: true,
-  sameSite: "lax" as const,
+  sameSite: (config.isProduction ? "none" : "lax") as "none" | "lax",
   secure: config.isProduction,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };

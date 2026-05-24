@@ -4,7 +4,7 @@ import { config } from "./config.js";
 import { unauthorized } from "./http-error.js";
 const cookieOptions = {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: (config.isProduction ? "none" : "lax"),
     secure: config.isProduction,
     maxAge: 7 * 24 * 60 * 60 * 1000,
 };
